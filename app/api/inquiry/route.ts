@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const toEmail = process.env.INQUIRY_TO_EMAIL || "brianchoffman@gmail.com";
+  const toEmail = process.env.INQUIRY_TO_EMAIL || "hello@hallucinationengineering.com";
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
