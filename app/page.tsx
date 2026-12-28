@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { HeroCanvasGate } from "@/components/HeroCanvasGate";
-import { IllusionLab } from "@/components/IllusionLab";
+import { InquiryForm } from "@/components/InquiryForm";
 import { ProductShowcase } from "@/components/ProductShowcase";
-import { ShiftChrome } from "@/components/ShiftChrome";
 import { SiteHeader } from "@/components/SiteHeader";
 
 const founders = [
@@ -20,17 +19,37 @@ const founders = [
   },
 ] as const;
 
+const services = [
+  {
+    title: "SaaS Products & Full-Stack Apps",
+    copy: "End-to-end web and mobile applications built to ship and scale.",
+  },
+  {
+    title: "AI-Native Engineering & Automation",
+    copy: "LLM features, computer-vision pipelines, and custom agentic workflows where AI earns its keep.",
+  },
+  {
+    title: "High-Craft Interactive Websites",
+    copy: "Custom engineering sites with WebGL, sharp design, and technical SEO.",
+  },
+  {
+    title: "Zero-to-One MVPs & Prototypes",
+    copy: "Fast, pragmatic architecture to take an idea from concept to live production.",
+  },
+] as const;
+
 export default function Home() {
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <div className="optical-stage" aria-hidden="true">
+        <HeroCanvasGate />
+      </div>
       <SiteHeader />
-      <ShiftChrome />
       <main id="main">
         <section className="hero" id="top">
-          <HeroCanvasGate />
           <div className="site-shell hero-copyblock">
             <p className="kicker">Fairfax, Virginia</p>
             <h1>Hallucination Engineering</h1>
@@ -42,9 +61,11 @@ export default function Home() {
               <a className="text-link" href="#products">
                 View products
               </a>
+              <a className="text-link" href="#contact">
+                Build something with us
+              </a>
             </p>
           </div>
-          <p className="hero-annotate">iso lattice / moire field / refraction lens</p>
         </section>
 
         <section className="section" id="products">
@@ -59,7 +80,7 @@ export default function Home() {
                 host="stathoops.com"
                 summary="Basketball team platform for youth and AAU coaches: scheduling and RSVPs, film room, playbook, live stats or AI scorebook photo import, and Monday recaps."
                 image="/images/stathoops.png"
-                alt="StatHoops live site showing the coach team hub"
+                alt="StatHoops live broadcast console"
               />
               <ProductShowcase
                 name="Table & Pitch"
@@ -68,8 +89,24 @@ export default function Home() {
                 host="tableandpitch.com"
                 summary="Youth soccer media and data: scores, news, Top Table rankings, league standings, MLS NEXT, ECNL, and Girls Academy hubs, and weekly fan picks."
                 image="/images/tableandpitch.png"
-                alt="Table and Pitch live site showing youth soccer hubs and standings"
+                alt="Table and Pitch Homegrown U15 Top Table power rankings board"
               />
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="services">
+          <div className="site-shell">
+            <p className="kicker">Services</p>
+            <h2>What We Build</h2>
+            <div className="service-grid">
+              {services.map((service, index) => (
+                <article className="service-card" key={service.title}>
+                  <p className="kicker">{String(index + 1).padStart(2, "0")}</p>
+                  <h3>{service.title}</h3>
+                  <p>{service.copy}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -117,7 +154,20 @@ export default function Home() {
                 </li>
               </ol>
             </div>
-            <IllusionLab />
+          </div>
+        </section>
+
+        <section className="section" id="contact">
+          <div className="site-shell inquiry-shell">
+            <div>
+              <p className="kicker">Contact</p>
+              <h2>Build something with us</h2>
+              <p className="studio-copy">
+                Tell us what you are building. We read every note from the
+                studio in Fairfax, Virginia.
+              </p>
+            </div>
+            <InquiryForm />
           </div>
         </section>
       </main>
@@ -140,6 +190,7 @@ export default function Home() {
             >
               Table & Pitch
             </a>
+            <a href="#contact">Contact</a>
           </div>
           <p>© 2026 Hallucination Engineering LLC</p>
         </div>

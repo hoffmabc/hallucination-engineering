@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { shaderTelemetry } from "@/lib/telemetry";
 
 const VERT = `
 attribute vec2 a_pos;
@@ -17,7 +16,7 @@ uniform vec2 u_res;
 uniform vec2 u_mouse;
 uniform float u_time;
 uniform float u_scroll;
-uniform float u_shift;
+uniform float u_section;
 uniform float u_reduced;
 uniform float u_aspect;
 
@@ -78,18 +77,36 @@ float penroseEdges(vec2 p) {
   return max(stroke(d, 0.018), stroke(d + 0.055, 0.012) * 0.7);
 }
 
-vec2 penroseUv(vec2 uv, float t, float scroll) {
-  float xOff = mix(0.0, 0.32, smoothstep(0.75, 1.4, u_aspect));
+vec2 penroseUv(vec2 uv, float t, float scroll, float section) {
+  float compact = 1.0 - smoothstep(0.92, 1.18, u_aspect);
+  float portrait = 1.0 - smoothstep(0.52, 0.78, u_aspect);
+  float narrow = 1.0 - smoothstep(0.40, 0.52, u_aspect);
+  float xOff = mix(0.0, 0.32, smoothstep(1.05, 1.4, u_aspect));
+  xOff = mix(xOff, 0.0, compact);
   float yOff = mix(-0.12, 0.0, smoothstep(0.75, 1.2, u_aspect));
+  yOff = mix(yOff, 0.08, compact);
   float size = mix(0.74, 0.58, smoothstep(0.7, 1.35, u_aspect));
-  vec2 q = uv - vec2(xOff, yOff + scroll * 0.04);
-  return rot(0.06 * sin(t * 0.13) + scroll * 0.12) * (q / size);
+  size = mix(size, 0.46, compact);
+  size = mix(size, 0.44, portrait);
+  size = mix(size, 0.42, narrow);
+  size *= mix(1.0, 0.92, scroll);
+
+  float motion = mix(1.0, 0.18, u_reduced);
+  float necker = smoothstep(0.22, 0.48, scroll) * (1.0 - smoothstep(0.70, 0.94, scroll));
+  float rotA = (0.06 * sin(t * 0.13) + scroll * 0.62 + section * 0.07) * motion;
+  vec2 q = uv - vec2(xOff + (scroll - 0.35) * 0.05 * motion, yOff + scroll * 0.12 * motion);
+  q = rot(rotA) * (q / size);
+  q.y *= mix(1.0, -1.0, necker * motion);
+  q.x *= mix(1.0, 0.94, necker * 0.65 * motion);
+  return q;
 }
 
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
   vec2 mouse = (u_mouse - 0.5 * u_res) / min(u_res.x, u_res.y);
   float t = mix(u_time, 0.0, u_reduced);
+  float scroll = mix(u_scroll, u_scroll * 0.22, u_reduced);
+  float section = mix(u_section, u_section * 0.22, u_reduced);
 
   vec2 delta = uv - mouse;
   float r = length(delta);
@@ -101,37 +118,32 @@ void main() {
 
   vec3 col = vec3(0.0275, 0.0314, 0.0431);
   vec2 p = uvG;
-  p.y += u_scroll * 0.18;
+  p.y += scroll * 0.26;
+  p.x += (section - 2.0) * 0.018;
   p += 0.018 * vec2(sin(t * 0.11), cos(t * 0.09));
 
+  float cubeFlip = step(0.5, hash21(floor(iso(p * 5.4)) + 3.1 + floor(scroll * 5.0)));
   vec2 ip = iso(p * 5.4);
   vec2 cell = fract(ip) - 0.5;
   vec2 id = floor(ip);
-  float cubes = stroke(isoCube(cell * 1.08, step(0.5, hash21(id + 3.1))), 0.018);
+  float cubes = stroke(isoCube(cell * 1.08, cubeFlip), 0.018);
   col += vec3(0.50, 0.58, 0.68) * cubes * (0.34 + 0.18 * hash21(id));
 
-  vec2 q = penroseUv(uvG, t, u_scroll);
+  vec2 q = penroseUv(uvG, t, scroll, section);
   float pen = penroseEdges(q);
-  col += vec3(0.78, 0.84, 0.92) * pen * 0.78;
+  col += vec3(0.78, 0.84, 0.92) * pen * mix(0.82, 0.58, scroll);
 
-  float a1 = 0.42 + t * 0.025;
-  float a2 = 0.475 + 0.012 * sin(t * 0.17) + mouse.x * 0.04;
+  float a1 = 0.42 + t * 0.025 + scroll * 0.22;
+  float a2 = 0.475 + 0.012 * sin(t * 0.17) + mouse.x * 0.04 + scroll * 0.10;
   float g1 = sin((rot(a1) * p).x * 86.0 + t * 0.35);
   float g2 = sin((rot(a2) * p).x * 86.0 - t * 0.22);
   float g3 = sin((rot(a1 + 1.12) * p).x * 78.0 - t * 0.18);
   col += vec3(0.28, 0.34, 0.42) * (g1 * g2) * 0.34;
   col += vec3(0.20, 0.26, 0.34) * (g2 * g3) * 0.20;
 
-  if (u_shift > 0.5) {
-    vec2 grid = abs(fract(p * 8.0) - 0.5);
-    col += vec3(0.35, 0.72, 0.78) * stroke(min(grid.x, grid.y) - 0.492, 0.01) * 0.18;
-    col = mix(col, vec3(1.0) - col, 0.08);
-    col += vec3(0.70, 0.86, 0.90) * stroke(length(uv - mouse) - 0.18, 0.006) * 0.55;
-  }
-
   if (infl > 0.04 && u_reduced < 0.5) {
-    float penR = penroseEdges(penroseUv(uv + dir * bend * 1.10, t, u_scroll));
-    float penB = penroseEdges(penroseUv(uv + dir * bend * 0.90, t, u_scroll));
+    float penR = penroseEdges(penroseUv(uv + dir * bend * 1.10, t, scroll, section));
+    float penB = penroseEdges(penroseUv(uv + dir * bend * 0.90, t, scroll, section));
     col.r = mix(col.r, col.r + penR * 0.55, infl);
     col.b = mix(col.b, col.b + penB * 0.45, infl);
   }
@@ -161,6 +173,30 @@ function compile(
   return shader;
 }
 
+const SECTION_IDS = ["top", "products", "services", "studio", "contact"] as const;
+
+function readSectionProgress() {
+  const marker = window.innerHeight * 0.38;
+  let progress = 0;
+  for (let i = 0; i < SECTION_IDS.length; i += 1) {
+    const node = document.getElementById(SECTION_IDS[i]);
+    if (!node) continue;
+    const top = node.getBoundingClientRect().top;
+    if (top <= marker) progress = i;
+    const next = SECTION_IDS[i + 1]
+      ? document.getElementById(SECTION_IDS[i + 1])
+      : null;
+    if (next) {
+      const nextTop = next.getBoundingClientRect().top;
+      if (top <= marker && nextTop > marker) {
+        const span = Math.max(nextTop - top, 1);
+        progress = i + (marker - top) / span;
+      }
+    }
+  }
+  return progress;
+}
+
 function drawFallback(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -169,19 +205,22 @@ function drawFallback(
   mouseX: number,
   mouseY: number,
   scroll: number,
-  shift: boolean,
   reduced: boolean,
 ) {
   ctx.fillStyle = "#07080B";
   ctx.fillRect(0, 0, width, height);
 
   const t = reduced ? 0 : time;
+  const portrait = width / Math.max(height, 1) < 1.05;
   ctx.save();
-  ctx.translate(width * 0.62, height * 0.48 + scroll * 40);
-  ctx.rotate(0.04 * Math.sin(t * 0.2));
+  ctx.translate(
+    width * (portrait ? 0.5 : 0.62),
+    height * (portrait ? 0.38 : 0.48) + scroll * 36,
+  );
+  ctx.rotate(0.04 * Math.sin(t * 0.2) + scroll * 0.35);
   ctx.strokeStyle = "rgba(210, 220, 232, 0.55)";
   ctx.lineWidth = 1.25;
-  const s = Math.min(width, height) * 0.22;
+  const s = Math.min(width, height) * (portrait ? 0.18 : 0.22);
   const drawPenrose = (scale: number) => {
     ctx.beginPath();
     ctx.moveTo(0, -s * scale);
@@ -206,7 +245,7 @@ function drawFallback(
   ctx.globalAlpha = 0.12;
   ctx.strokeStyle = "#9eb0c4";
   ctx.lineWidth = 1;
-  const angle = 0.42 + t * 0.02;
+  const angle = 0.42 + t * 0.02 + scroll * 0.12;
   for (let i = -40; i < 80; i += 1) {
     ctx.beginPath();
     const x = i * 14;
@@ -237,32 +276,10 @@ function drawFallback(
   grd.addColorStop(1, "rgba(7, 8, 11, 0)");
   ctx.fillStyle = grd;
   ctx.fillRect(0, 0, width, height);
-
-  if (shift) {
-    ctx.strokeStyle = "rgba(120, 190, 196, 0.18)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x < width; x += 32) {
-      ctx.beginPath();
-      ctx.moveTo(x + 0.5, 0);
-      ctx.lineTo(x + 0.5, height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < height; y += 32) {
-      ctx.beginPath();
-      ctx.moveTo(0, y + 0.5);
-      ctx.lineTo(width, y + 0.5);
-      ctx.stroke();
-    }
-  }
 }
 
-export function HeroCanvas({ shifted }: { shifted: boolean }) {
+export function HeroCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const shiftedRef = useRef(shifted);
-
-  useEffect(() => {
-    shiftedRef.current = shifted;
-  }, [shifted]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -270,7 +287,10 @@ export function HeroCanvas({ shifted }: { shifted: boolean }) {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = { x: 0.5, y: 0.5, px: 0, py: 0 };
+    let scrollTarget = 0;
+    let sectionTarget = 0;
     let scroll = 0;
+    let section = 0;
     let raf = 0;
     let running = true;
     let last = performance.now();
@@ -299,11 +319,18 @@ export function HeroCanvas({ shifted }: { shifted: boolean }) {
 
     const onScroll = () => {
       const max = Math.max(document.body.scrollHeight - window.innerHeight, 1);
-      scroll = window.scrollY / max;
+      scrollTarget = window.scrollY / max;
+      sectionTarget = readSectionProgress();
+      document.documentElement.style.setProperty(
+        "--scroll",
+        scrollTarget.toFixed(4),
+      );
     };
 
     resize();
     onScroll();
+    scroll = scrollTarget;
+    section = sectionTarget;
     mouse.px = canvas.width * 0.62;
     mouse.py = canvas.height * 0.48;
 
@@ -351,7 +378,7 @@ export function HeroCanvas({ shifted }: { shifted: boolean }) {
               mouse: gl.getUniformLocation(program, "u_mouse"),
               time: gl.getUniformLocation(program, "u_time"),
               scroll: gl.getUniformLocation(program, "u_scroll"),
-              shift: gl.getUniformLocation(program, "u_shift"),
+              section: gl.getUniformLocation(program, "u_section"),
               reduced: gl.getUniformLocation(program, "u_reduced"),
               aspect: gl.getUniformLocation(program, "u_aspect"),
             };
@@ -361,7 +388,6 @@ export function HeroCanvas({ shifted }: { shifted: boolean }) {
     }
 
     const ctx2d = useWebGL ? null : canvas.getContext("2d");
-    shaderTelemetry.renderer = useWebGL ? "webgl" : "canvas2d";
 
     const tick = (now: number) => {
       if (!running) return;
@@ -369,17 +395,9 @@ export function HeroCanvas({ shifted }: { shifted: boolean }) {
       last = now;
       if (!reduced) time += dt;
 
-      const instant = 1 / Math.max(dt, 0.001);
-      shaderTelemetry.fps = shaderTelemetry.fps
-        ? Math.round(shaderTelemetry.fps * 0.85 + instant * 0.15)
-        : Math.round(instant);
-
-      const nx = mouse.x;
-      const ny = 1 - mouse.y;
-      shaderTelemetry.nx = nx;
-      shaderTelemetry.ny = ny;
-      shaderTelemetry.refraction = reduced ? 0.03 : 0.092;
-      shaderTelemetry.moirePhase = (0.055 + 0.012 * Math.sin(time * 0.17) + nx * 0.04);
+      const ease = reduced ? 1 : 1 - Math.pow(0.001, dt);
+      scroll += (scrollTarget - scroll) * ease;
+      section += (sectionTarget - section) * ease;
 
       if (useWebGL && gl && program) {
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -391,7 +409,7 @@ export function HeroCanvas({ shifted }: { shifted: boolean }) {
         gl.uniform2f(uniforms.mouse, mouse.px, mouse.py);
         gl.uniform1f(uniforms.time, time);
         gl.uniform1f(uniforms.scroll, scroll);
-        gl.uniform1f(uniforms.shift, shiftedRef.current ? 1 : 0);
+        gl.uniform1f(uniforms.section, section);
         gl.uniform1f(uniforms.reduced, reduced ? 1 : 0);
         gl.uniform1f(
           uniforms.aspect,
@@ -409,15 +427,10 @@ export function HeroCanvas({ shifted }: { shifted: boolean }) {
           mouse.x * canvas.clientWidth,
           mouse.y * canvas.clientHeight,
           scroll,
-          shiftedRef.current,
           reduced,
         );
       }
 
-      if (reduced) {
-        raf = window.requestAnimationFrame(tick);
-        return;
-      }
       raf = window.requestAnimationFrame(tick);
     };
 
