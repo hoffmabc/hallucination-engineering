@@ -1,23 +1,22 @@
+import Image from "next/image";
+import { HeroCanvasGate } from "@/components/HeroCanvasGate";
+import { IllusionLab } from "@/components/IllusionLab";
+import { ProductShowcase } from "@/components/ProductShowcase";
+import { ShiftChrome } from "@/components/ShiftChrome";
 import { SiteHeader } from "@/components/SiteHeader";
 
-const products = [
+const founders = [
   {
-    index: "01",
-    name: "StatHoops",
-    category: "Basketball team platform",
-    href: "https://www.stathoops.com",
-    host: "stathoops.com",
-    summary:
-      "A hub for youth and AAU coaches: scheduling and RSVPs, film room, playbook, live stats or scorebook photo import, and Monday recaps.",
+    name: "Brian Hoffman",
+    role: "Co-founder",
+    image: "/images/founder-brian-headshot.jpg",
+    alt: "Brian Hoffman, co-founder of Hallucination Engineering",
   },
   {
-    index: "02",
-    name: "Table & Pitch",
-    category: "Youth soccer media and data",
-    href: "https://tableandpitch.com",
-    host: "tableandpitch.com",
-    summary:
-      "Youth soccer scores, news, Top Table rankings, league standings, MLS NEXT, ECNL, and Girls Academy hubs, and weekly fan picks.",
+    name: "Aidin Hoffman",
+    role: "Co-founder",
+    image: "/images/founder-aidin.jpg",
+    alt: "Aidin Hoffman, co-founder of Hallucination Engineering",
   },
 ] as const;
 
@@ -28,100 +27,104 @@ export default function Home() {
         Skip to content
       </a>
       <SiteHeader />
+      <ShiftChrome />
       <main id="main">
         <section className="hero" id="top">
-          <div className="site-shell">
+          <HeroCanvasGate />
+          <div className="site-shell hero-copyblock">
             <p className="kicker">Fairfax, Virginia</p>
             <h1>Hallucination Engineering</h1>
             <p className="hero-copy">
-              Hallucination Engineering LLC is a small software company. We
-              build SaaS products and AI-based engineering websites and apps.
+              Hallucination Engineering LLC is a small, local software company.
+              We build SaaS products and AI-based engineering websites and apps.
             </p>
             <p className="hero-actions">
               <a className="text-link" href="#products">
                 View products
-                <span aria-hidden="true">→</span>
               </a>
             </p>
           </div>
+          <p className="hero-annotate">iso lattice / moire field / refraction lens</p>
         </section>
 
         <section className="section" id="products">
           <div className="site-shell">
-            <p className="section-label">Products</p>
+            <p className="kicker">Products</p>
             <h2>StatHoops and Table & Pitch</h2>
-            <div className="product-list">
-              {products.map((product) => (
-                <article className="product" key={product.name}>
-                  <div>
-                    <p className="product-index">{product.index}</p>
-                    <h3 className="product-name">{product.name}</h3>
-                    <p className="product-category">{product.category}</p>
-                  </div>
-                  <div>
-                    <p className="product-copy">{product.summary}</p>
-                    <a
-                      className="text-link"
-                      href={product.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {product.host}
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
-                </article>
-              ))}
+            <div className="product-grid">
+              <ProductShowcase
+                name="StatHoops"
+                category="Basketball team platform"
+                href="https://www.stathoops.com"
+                host="stathoops.com"
+                summary="Basketball team platform for youth and AAU coaches: scheduling and RSVPs, film room, playbook, live stats or AI scorebook photo import, and Monday recaps."
+                image="/images/stathoops.png"
+                alt="StatHoops live site showing the coach team hub"
+              />
+              <ProductShowcase
+                name="Table & Pitch"
+                category="Youth soccer media and data"
+                href="https://tableandpitch.com"
+                host="tableandpitch.com"
+                summary="Youth soccer media and data: scores, news, Top Table rankings, league standings, MLS NEXT, ECNL, and Girls Academy hubs, and weekly fan picks."
+                image="/images/tableandpitch.png"
+                alt="Table and Pitch live site showing youth soccer hubs and standings"
+              />
             </div>
           </div>
         </section>
 
         <section className="section" id="studio">
           <div className="site-shell">
-            <p className="section-label">Studio</p>
+            <p className="kicker">Studio</p>
             <h2>Brian Hoffman and Aidin Hoffman</h2>
+            <p className="studio-copy">
+              Father-and-son co-founders building focused software for
+              communities they care about.
+            </p>
             <div className="studio-grid">
               <div className="founders">
-                <div>
-                  <p className="founder-name">Brian Hoffman</p>
-                  <p className="founder-role">Co-founder</p>
-                </div>
-                <div>
-                  <p className="founder-name">Aidin Hoffman</p>
-                  <p className="founder-role">Co-founder</p>
-                </div>
+                {founders.map((founder) => (
+                  <article className="founder-card" key={founder.name}>
+                    <div className="founder-photo-frame">
+                      <Image
+                        src={founder.image}
+                        alt={founder.alt}
+                        fill
+                        className="founder-photo"
+                        sizes="(min-width: 900px) 16rem, 46vw"
+                      />
+                    </div>
+                    <div>
+                      <p className="founder-name">{founder.name}</p>
+                      <p className="founder-role">{founder.role}</p>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <div>
-                <p className="studio-copy">
-                  Father-and-son co-founders. They build focused software for
-                  communities they care about, using AI where it helps and
-                  keeping the work practical.
-                </p>
-                <ul className="principles">
-                  <li>
-                    <span>01</span>
-                    Built for real workflows.
-                  </li>
-                  <li>
-                    <span>02</span>
-                    AI where it earns its keep.
-                  </li>
-                  <li>
-                    <span>03</span>
-                    Built and maintained in-house.
-                  </li>
-                </ul>
-              </div>
+              <ol className="principles">
+                <li>
+                  <span>01</span>
+                  Built for real workflows.
+                </li>
+                <li>
+                  <span>02</span>
+                  AI where it earns its keep.
+                </li>
+                <li>
+                  <span>03</span>
+                  Built and maintained in-house.
+                </li>
+              </ol>
             </div>
+            <IllusionLab />
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="site-shell footer-stack">
-          <p className="copyright">
-            Hallucination Engineering LLC · Fairfax, Virginia
-          </p>
+          <p>Hallucination Engineering LLC · Fairfax, Virginia</p>
           <div className="footer-links">
             <a
               href="https://www.stathoops.com"
@@ -138,7 +141,7 @@ export default function Home() {
               Table & Pitch
             </a>
           </div>
-          <p className="copyright">© 2026 Hallucination Engineering LLC</p>
+          <p>© 2026 Hallucination Engineering LLC</p>
         </div>
       </footer>
     </>
