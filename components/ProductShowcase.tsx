@@ -59,14 +59,22 @@ export function ProductShowcase({
         target="_blank"
         rel="noopener noreferrer"
       >
-        <Image
-          src={image}
-          alt={alt}
-          width={1422}
-          height={900}
-          className="product-shot"
-          sizes="(min-width: 900px) 36rem, 100vw"
-        />
+        <span className="device-chrome" aria-hidden="true">
+          <span className="device-dot" />
+          <span className="device-dot" />
+          <span className="device-dot" />
+          <span className="device-url">{host}</span>
+        </span>
+        <span className="device-screen">
+          <Image
+            src={image}
+            alt={alt}
+            width={2880}
+            height={1800}
+            className="product-shot"
+            sizes="(min-width: 900px) 36rem, 100vw"
+          />
+        </span>
       </a>
       <div className="product-body">
         <p className="kicker">{category}</p>
