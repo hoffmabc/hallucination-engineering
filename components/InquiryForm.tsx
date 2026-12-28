@@ -21,6 +21,13 @@ export function InquiryForm() {
   const [fallbackEmail, setFallbackEmail] = useState("");
   const [mailtoHref, setMailtoHref] = useState("");
 
+  function clearErrorOnEdit() {
+    if (status === "error") {
+      setStatus("idle");
+      setError("");
+    }
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -64,7 +71,7 @@ export function InquiryForm() {
         return;
       }
 
-      const toEmail = payload.fallbackEmail || "brianchoffman@gmail.com";
+      const toEmail = payload.fallbackEmail || "hello@hallucinationengineering.com";
       const subject = encodeURIComponent(`Project inquiry from ${name}`);
       const body = encodeURIComponent(
         [
@@ -89,8 +96,8 @@ export function InquiryForm() {
     } catch {
       setStatus("error");
       setError("The inquiry could not be sent. Email us directly instead.");
-      setFallbackEmail("brianchoffman@gmail.com");
-      setMailtoHref("mailto:brianchoffman@gmail.com");
+      setFallbackEmail("hello@hallucinationengineering.com");
+      setMailtoHref("mailto:hello@hallucinationengineering.com");
     }
   }
 
@@ -125,6 +132,7 @@ export function InquiryForm() {
             autoComplete="name"
             required
             maxLength={120}
+            onChange={clearErrorOnEdit}
           />
         </label>
         <label className="inquiry-field">
@@ -135,6 +143,7 @@ export function InquiryForm() {
             autoComplete="email"
             required
             maxLength={160}
+            onChange={clearErrorOnEdit}
           />
         </label>
       </div>
@@ -145,11 +154,18 @@ export function InquiryForm() {
           type="text"
           autoComplete="organization"
           maxLength={160}
+          onChange={clearErrorOnEdit}
         />
       </label>
       <label className="inquiry-field">
         <span>What are you looking to build?</span>
-        <textarea name="message" required rows={5} maxLength={4000} />
+        <textarea
+          name="message"
+          required
+          rows={5}
+          maxLength={4000}
+          onChange={clearErrorOnEdit}
+        />
       </label>
       <div className="inquiry-honeypot" aria-hidden="true">
         <label>
