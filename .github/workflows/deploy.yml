@@ -1,0 +1,69 @@
+name: Deploy production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_McKHH7JYZKYaXvQE8aZYLgFO
+  VERCEL_PROJECT_ID: prj_GUrhBt8NMoqhnhvhxxdRcPsxQS4I
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Verify Vercel token
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN is not set. Add the VERCEL_TOKEN repository secret before deploying."
+            exit 1
+          fi
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel production environment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build prebuilt production output
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_PRODUCTION_URL: hallucinationengineering.com
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy prebuilt production output
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url="$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")"
+          echo "Production URL: $url"
+          {
+            echo "## Production deployment"
+            echo
+            echo "Deployed prebuilt output to production."
+            echo
+            echo "- URL: $url"
+            echo "- Domain: https://hallucinationengineering.com"
+          } >> "$GITHUB_STEP_SUMMARY"
