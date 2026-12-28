@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Mark } from "@/components/Mark";
+import { usePerception } from "@/components/PerceptionProvider";
 
 const links = [
   { href: "#products", label: "Products" },
@@ -10,6 +11,7 @@ const links = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { shifted, toggle } = usePerception();
 
   return (
     <header className="site-header">
@@ -25,17 +27,35 @@ export function SiteHeader() {
               {link.label}
             </a>
           ))}
+          <button
+            className="shift-toggle"
+            type="button"
+            aria-pressed={shifted}
+            onClick={toggle}
+          >
+            Shift
+          </button>
         </nav>
 
-        <button
-          className="nav-toggle"
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+        <div className="header-mobile">
+          <button
+            className="shift-toggle"
+            type="button"
+            aria-pressed={shifted}
+            onClick={toggle}
+          >
+            Shift
+          </button>
+          <button
+            className="nav-toggle"
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
 
       {open ? (

@@ -14,21 +14,26 @@ export function Mark({ className, title }: MarkProps) {
       role={title ? "img" : undefined}
     >
       {title ? <title>{title}</title> : null}
-      <rect
-        x="1.25"
-        y="1.25"
-        width="29.5"
-        height="29.5"
+      <g
         stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M9 8.5v15M23 8.5v15M9 16h14"
-        stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="1.35"
         strokeLinecap="square"
-      />
-      <rect x="22.25" y="7.25" width="2.5" height="2.5" fill="currentColor" />
+        strokeLinejoin="miter"
+      >
+        <path d="M7.2 6.4V25.2" />
+        <path d="M11.4 8.6V27.4" />
+        <path d="M7.2 6.4L11.4 8.6" />
+        <path d="M7.2 25.2L11.4 27.4" />
+        <path d="M20.6 6.4V25.2" />
+        <path d="M24.8 8.6V27.4" />
+        <path d="M20.6 6.4L24.8 8.6" />
+        <path d="M20.6 25.2L24.8 27.4" />
+        <path d="M11.4 15.6H20.6" />
+        <path d="M11.4 18.8H20.6" />
+        <path d="M7.2 15.6L11.4 18.8" />
+        <path d="M20.6 15.6L24.8 18.8" />
+        <path d="M11.4 8.6L20.6 6.4" />
+      </g>
     </svg>
   );
 }
